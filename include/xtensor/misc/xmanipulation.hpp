@@ -319,8 +319,8 @@ namespace xt
         check_axis_in_dim(axis1, dim, "Parameter axis1");
         check_axis_in_dim(axis2, dim, "Parameter axis2");
 
-        using strides_t = get_strides_t<typename std::decay_t<E>::shape_type>;
-        return transpose(std::forward<E>(e), detail::swapaxes_perm<strides_t>(dim, axis1, axis2));
+        using permutation_t = xindex_type_t<typename std::decay_t<E>::shape_type>;
+        return transpose(std::forward<E>(e), detail::swapaxes_perm<permutation_t>(dim, axis1, axis2));
     }
 
     /*****************************
@@ -373,8 +373,8 @@ namespace xt
         check_axis_in_dim(src, dim, "Parameter src");
         check_axis_in_dim(dest, dim, "Parameter dest");
 
-        using strides_t = get_strides_t<typename std::decay_t<E>::shape_type>;
-        return xt::transpose(std::forward<E>(e), detail::moveaxis_perm<strides_t>(e.dimension(), src, dest));
+        using permutation_t = xindex_type_t<typename std::decay_t<E>::shape_type>;
+        return xt::transpose(std::forward<E>(e), detail::moveaxis_perm<permutation_t>(e.dimension(), src, dest));
     }
 
     /************************************
@@ -840,12 +840,12 @@ namespace xt
 
         shape_type shape;
         resize_container(shape, e.shape().size());
-        std::copy(e.shape().cbegin(), e.shape().cend(), shape.begin());
+        std::copy_n(e.shape().cbegin(), e.shape().size(), shape.begin());
 
         get_strides_t<shape_type> strides;
         decltype(auto) old_strides = detail::get_strides<XTENSOR_DEFAULT_LAYOUT>(e);
         resize_container(strides, old_strides.size());
-        std::copy(old_strides.cbegin(), old_strides.cend(), strides.begin());
+        std::copy_n(old_strides.cbegin(), old_strides.size(), strides.begin());
 
         strides[axis] *= -1;
         std::size_t offset = static_cast<std::size_t>(
